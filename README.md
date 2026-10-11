@@ -49,6 +49,7 @@ Supporting project files:
 - Account create, read, update, and delete endpoints
 - Multi-currency accounts (`PLN`/`EUR`/`USD`/`GBP`) modeled as a `Money` value object (amount + currency)
 - Deposit and withdrawal transactions, with currency-mismatch and insufficient-funds protection
+- Transaction history per account, most-recent-first
 - Concurrency-safe balance updates
 - Validation and error contract handling
 - Duplicate email protection, including under concurrent requests
@@ -193,6 +194,7 @@ These credentials are intended for local and CI usage only.
 - Authentication happy-path and negative scenarios
 - Account create, get, delete, and update flows
 - Deposit and withdrawal flows, including currency-mismatch and insufficient-funds conflicts
+- Transaction history retrieval, including empty-history and non-existing-account cases
 - Validation and error contract checks
 - JSON Schema validation of response contracts
 - JWT security coverage (missing/invalid/expired tokens) for every endpoint

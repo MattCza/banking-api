@@ -144,6 +144,18 @@ Note: `balance` is no longer part of the update payload — it changes only thro
 | Regular user attempts to withdraw           | Critical | Yes       | Done   |
 | Parallel withdrawals never overdraw balance | Critical | Yes       | Done   |
 
+### GET /api/v1/accounts/{id}/transactions
+
+| Scenario                                        | Priority | Automated | Status |
+|-------------------------------------------------|----------|-----------|--------|
+| Transactions returned most-recent-first         | Critical | Yes       | Done   |
+| Account with no transactions returns empty list | Medium   | Yes       | Done   |
+| Non-existing account                            | High     | Yes       | Done   |
+| Missing JWT                                     | Critical | Yes       | Done   |
+| Invalid JWT                                     | Critical | Yes       | Done   |
+| Expired JWT                                     | Critical | Yes       | Done   |
+| Regular user can view transaction history       | Medium   | Yes       | Done   |
+
 ## Test Categorization
 
 Every test class is tagged with JUnit 5 `@Tag` to classify what kind of risk it covers:

@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TransactionHistoryResponse",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "integer" },
+      "accountId": { "type": "integer" },
+      "money": {
+        "type": "object",
+        "properties": {
+          "amount": { "type": "number" },
+          "currency": { "type": "string", "enum": ["PLN", "EUR", "USD", "GBP"] }
+        },
+        "required": ["amount", "currency"],
+        "additionalProperties": false
+      },
+      "type": { "type": "string", "enum": ["DEPOSIT", "WITHDRAWAL"] },
+      "createdAt": { "type": "string" }
+    },
+    "required": ["id", "accountId", "money", "type", "createdAt"],
+    "additionalProperties": false
+  }
+}

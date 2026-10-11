@@ -13,6 +13,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 public class TransactionService {
@@ -55,6 +56,14 @@ public class TransactionService {
 
         Transaction transaction = new Transaction(accountId, request.amount(), request.currency(), TransactionType.WITHDRAWAL);
         return transactionRepository.saveAndFlush(transaction);
+    }
+
+    public List<Transaction> getTransactionHistory(Long accountId) {
+        if (!accountRepository.existsById(accountId)) {
+            throw new AccountNotFoundException("Account with id " + accountId + " not found.");
+        }
+
+        return transactionRepository.findByAccountIdOrderByCreatedAtDesc(accountId);
     }
 
     private Account findAccountForUpdate(Long accountId) {

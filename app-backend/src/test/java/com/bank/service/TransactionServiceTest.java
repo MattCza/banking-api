@@ -18,6 +18,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -159,5 +160,38 @@ class TransactionServiceTest {
         assertThatThrownBy(() -> transactionService.withdraw(99L, request))
                 .isInstanceOf(AccountNotFoundException.class)
                 .hasMessageContaining("99");
+    }
+
+    @Test
+    void shouldReturnTransactionsMostRecentFirst_WhenAccountHasHistory() {
+        Transaction deposit = new Transaction(10L, new BigDecimal("50.00"), Currency.PLN, TransactionType.DEPOSIT);
+        Transaction withdrawal = new Transaction(10L, new BigDecimal("20.00"), Currency.PLN, TransactionType.WITHDRAWAL);
+
+        when(accountRepository.existsById(10L)).thenReturn(true);
+        when(transactionRepository.findByAccountIdOrderByCreatedAtDesc(10L))
+                .thenReturn(List.of(withdrawal, deposit));
+
+        List<Transaction> history = transactionService.getTransactionHistory(10L);
+
+        assertThat(history).containsExactly(withdrawal, deposit);
+    }
+
+    @Test
+    void shouldReturnEmptyList_WhenAccountHasNoTransactions() {
+        when(accountRepository.existsById(10L)).thenReturn(true);
+        when(transactionRepository.findByAccountIdOrderByCreatedAtDesc(10L)).thenReturn(List.of());
+
+        assertThat(transactionService.getTransactionHistory(10L)).isEmpty();
+    }
+
+    @Test
+    void shouldThrowAccountNotFoundException_WhenGettingHistoryForMissingAccount() {
+        when(accountRepository.existsById(99L)).thenReturn(false);
+
+        assertThatThrownBy(() -> transactionService.getTransactionHistory(99L))
+                .isInstanceOf(AccountNotFoundException.class)
+                .hasMessageContaining("99");
+
+        verify(transactionRepository, never()).findByAccountIdOrderByCreatedAtDesc(any());
     }
 }

@@ -24,6 +24,7 @@ The main goals of the strategy are to:
 - authentication endpoint behavior
 - account create, read, update, and delete flows
 - deposit and withdrawal transaction flows
+- transaction history retrieval
 - multi-currency account support and currency-mismatch handling
 - request validation rules
 - HTTP status code correctness
@@ -163,7 +164,8 @@ Covered areas:
 ### Transactions
 
 `POST /api/v1/accounts/{id}/deposit`  
-`POST /api/v1/accounts/{id}/withdraw`
+`POST /api/v1/accounts/{id}/withdraw`  
+`GET /api/v1/accounts/{id}/transactions`
 
 Covered areas:
 
@@ -172,7 +174,8 @@ Covered areas:
 - currency-mismatch between the request and the account's currency
 - insufficient funds on withdrawal
 - account not found
-- role-based access control (only ADMIN may deposit or withdraw)
+- role-based access control (only ADMIN may deposit or withdraw; read access permitted for any authenticated role)
+- transaction history returns recent transactions first, empty list when an account has no transactions
 - concurrency: parallel withdrawals against the same account never push the balance negative
 
 
@@ -201,15 +204,16 @@ behind each permission are covered by endpoint-specific tests documented in
 `docs/TestCoverage.md` and implemented in the corresponding `*SecurityIT`
 classes.
 
-| Endpoint                              | `Unauthenticated` | `USER` | `ADMIN` | Covered by                 |
-|---------------------------------------|-------------------|--------|---------|----------------------------|
-| `POST /api/v1/auth/login`             | 200               | 200    | 200     | `LoginIT`                  |
-| `GET /api/v1/accounts/{id}`           | 401               | 200    | 200     | `GetAccountSecurityIT`     |
-| `POST /api/v1/accounts`               | 401               | 403    | 201     | `PostAccountSecurityIT`    |
-| `PUT /api/v1/accounts/{id}`           | 401               | 403    | 200     | `PutAccountSecurityIT`     |
-| `DELETE /api/v1/accounts/{id}`        | 401               | 403    | 204     | `DeleteAccountSecurityIT`  |
-| `POST /api/v1/accounts/{id}/deposit`  | 401               | 403    | 201     | `PostDepositSecurityIT`    |
-| `POST /api/v1/accounts/{id}/withdraw` | 401               | 403    | 201     | `PostWithdrawalSecurityIT` |
+| Endpoint                                 | `Unauthenticated` | `USER` | `ADMIN` | Covered by                        |
+|------------------------------------------|-------------------|--------|---------|-----------------------------------|
+| `POST /api/v1/auth/login`                | 200               | 200    | 200     | `LoginIT`                         |
+| `GET /api/v1/accounts/{id}`              | 401               | 200    | 200     | `GetAccountSecurityIT`            |
+| `POST /api/v1/accounts`                  | 401               | 403    | 201     | `PostAccountSecurityIT`           |
+| `PUT /api/v1/accounts/{id}`              | 401               | 403    | 200     | `PutAccountSecurityIT`            |
+| `DELETE /api/v1/accounts/{id}`           | 401               | 403    | 204     | `DeleteAccountSecurityIT`         |
+| `POST /api/v1/accounts/{id}/deposit`     | 401               | 403    | 201     | `PostDepositSecurityIT`           |
+| `POST /api/v1/accounts/{id}/withdraw`    | 401               | 403    | 201     | `PostWithdrawalSecurityIT`        |
+| `GET /api/v1/accounts/{id}/transactions` | 401               | 200    | 200     | `GetTransactionHistorySecurityIT` |
 
 
 ## 7. Test Data Strategy

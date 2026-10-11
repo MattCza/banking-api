@@ -40,4 +40,19 @@ public class TransactionClient extends BaseClient {
     public Response withdraw(TransactionRequest request, Long accountId, String token) {
         return executeWithdraw(request, accountId, authenticatedRequest(token));
     }
+
+    private Response executeGetTransactionHistory(Object accountId, RequestSpecification specification) {
+        return given()
+                .spec(specification)
+                .pathParam("id", accountId)
+                .get(ACCOUNTS_ENDPOINT + "/{id}/transactions");
+    }
+
+    public Response getTransactionHistory(Long accountId) {
+        return executeGetTransactionHistory(accountId, authenticatedRequest());
+    }
+
+    public Response getTransactionHistory(Long accountId, String token) {
+        return executeGetTransactionHistory(accountId, authenticatedRequest(token));
+    }
 }
