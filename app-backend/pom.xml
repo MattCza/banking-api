@@ -137,6 +137,19 @@
             </plugin>
 
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!--
+                        Mockito's inline mock maker needs to self-attach a Java agent to the
+                        forked test JVM. Newer JDK 21 patch releases fail that self-attach by default, which
+                        fails every test using @Mock. @{argLine} keeps JaCoCo's own agent flag instead of overwriting it.
+                    -->
+                    <argLine>@{argLine} -Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading</argLine>
+                </configuration>
+            </plugin>
+
+            <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
                 <version>0.8.12</version>
