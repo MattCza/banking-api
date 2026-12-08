@@ -2,10 +2,12 @@ package com.bank.service;
 
 import com.bank.dto.account.CreateAccountRequest;
 import com.bank.dto.account.UpdateAccountRequest;
+import com.bank.exception.AccountConflictException;
 import com.bank.exception.AccountNotFoundException;
 import com.bank.exception.DuplicateEmailException;
 import com.bank.model.Account;
 import com.bank.repository.AccountRepository;
+import com.bank.repository.TransactionRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -17,9 +19,11 @@ import java.util.Locale;
 public class AccountService {
 
     private final AccountRepository accountRepository;
+    private final TransactionRepository transactionRepository;
 
-    public AccountService(AccountRepository accountRepository) {
+    public AccountService(AccountRepository accountRepository, TransactionRepository transactionRepository) {
         this.accountRepository = accountRepository;
+        this.transactionRepository = transactionRepository;
     }
 
     @Transactional
@@ -54,17 +58,17 @@ public class AccountService {
 
     @Transactional
     public void deleteAccountById(Long id) {
-        if (!accountRepository.existsById(id)) {
-            throw new AccountNotFoundException("Account with id " + id + " not found.");
+        Account account = findAccountForUpdate(id);
+        if (transactionRepository.existsByAccountId(id)) {
+            throw new AccountConflictException("Account with id " + id + " has transaction history and cannot be deleted.");
         }
 
-        accountRepository.deleteById(id);
+        accountRepository.delete(account);
     }
 
     @Transactional
     public Account updateAccount(Long id, UpdateAccountRequest request) {
-        Account account = accountRepository.findById(id)
-                .orElseThrow(() -> new AccountNotFoundException("Account with id " + id + " not found."));
+        Account account = findAccountForUpdate(id);
 
         String normalizedEmail = normalizeEmail(request.email());
 
@@ -86,10 +90,10 @@ public class AccountService {
         }
     }
 
-
-
-
-
+    private Account findAccountForUpdate(Long id) {
+        return accountRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new AccountNotFoundException("Account with id " + id + " not found."));
+    }
 
     private boolean isDuplicateEmailViolation(DataIntegrityViolationException ex) {
         String message = NestedExceptionUtils.getMostSpecificCause(ex).getMessage();

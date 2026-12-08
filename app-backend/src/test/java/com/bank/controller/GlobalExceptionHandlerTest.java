@@ -50,7 +50,7 @@ class GlobalExceptionHandlerTest {
     void shouldReturn409_WhenEmailIsDuplicate() {
         DuplicateEmailException ex = new DuplicateEmailException("An account with email 'john@doe.xyz' already exists.");
 
-        ResponseEntity<ErrorResponse> response = handler.handleDuplicateEmailException(ex);
+        ResponseEntity<ErrorResponse> response = handler.handleAccountConflict(ex);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         ErrorResponse body = response.getBody();

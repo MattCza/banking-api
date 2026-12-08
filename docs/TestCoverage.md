@@ -91,13 +91,14 @@ For each endpoint, the test suite aims to cover the following areas:
 | Expired JWT                                    | Critical | Yes       | Done   |
 | Regular user attempts to update account        | Critical | Yes       | Done   |
 
-Note: `balance` is no longer part of the update payload — it changes only through deposit/withdrawal transactions below, so PUT no longer validates it.
+PUT accepts the owner's name and email. Deposits and withdrawals change the balance. The concurrency suite posts a deposit during a profile update and checks the owner, email, final balance, and transaction history.
 
 ### DELETE /api/v1/accounts/{id}
 
 | Scenario                                      | Priority | Automated | Status |
 |-----------------------------------------------|----------|-----------|--------|
 | Delete existing account                       | Critical | Yes       | Done   |
+| Preserve account and history on delete (409)   | Critical | Yes       | Done   |
 | Verify deleted account is no longer available | Critical | Yes       | Done   |
 | Delete non-existing account                   | High     | Yes       | Done   |
 | Delete non-numeric ID                         | Medium   | Yes       | Done   |
@@ -111,6 +112,7 @@ Note: `balance` is no longer part of the update payload — it changes only thro
 | Scenario                                | Priority | Automated | Status |
 |-----------------------------------------|----------|-----------|--------|
 | Successful deposit                      | Critical | Yes       | Done   |
+| Reach maximum balance, reject next cent | High     | Yes       | Done   |
 | Null amount                             | High     | Yes       | Done   |
 | Zero amount                             | High     | Yes       | Done   |
 | Negative amount                         | High     | Yes       | Done   |

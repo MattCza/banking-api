@@ -4,11 +4,13 @@ import com.bank.api.assertions.ErrorAssertions;
 import com.bank.api.assertions.ResponseAssertions;
 import com.bank.api.assertions.ValidationAssertions;
 import com.bank.api.client.TransactionClient;
+import com.bank.api.data.AccountDataFactory;
 import com.bank.api.data.TransactionDataFactory;
 import com.bank.api.dto.Currency;
 import com.bank.api.dto.request.TransactionRequest;
 import com.bank.api.dto.response.AccountResponse;
 import com.bank.api.dto.response.ErrorResponse;
+import com.bank.api.dto.response.TransactionResponse;
 import com.bank.tests.account.BaseAccountIT;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.DisplayName;
@@ -88,6 +90,31 @@ public class PostDepositValidationIT extends BaseAccountIT {
         assertThat(currentBalance(accountId))
                 .as("a failed deposit must not mutate the account balance")
                 .isEqualByComparingTo(balanceBefore);
+    }
+
+    @Test
+    @DisplayName("A deposit can reach the maximum balance and the next cent is rejected")
+    void shouldRejectOnlyTheDepositAboveTheBalanceLimit() {
+        BigDecimal maximum = new BigDecimal("99999999999999999.99");
+        BigDecimal cent = new BigDecimal("0.01");
+        Response created = accountClient.createAccount(AccountDataFactory.validCreateAccount()
+                .withBalance(maximum.subtract(cent)).build());
+        ResponseAssertions.assertStatus(created, 201);
+        Long accountId = created.as(AccountResponse.class).id();
+        TransactionRequest request = TransactionDataFactory.validDeposit().withAmount(cent).build();
+
+        Response accepted = transactionClient.deposit(request, accountId);
+        ResponseAssertions.assertStatus(accepted, 201);
+        Response rejected = transactionClient.deposit(request, accountId);
+        ResponseAssertions.assertJsonResponse(rejected, 409);
+        ResponseAssertions.assertMatchesSchema(rejected, "schemas/error-response-schema.json");
+        assertThat(rejected.as(ErrorResponse.class).message()).contains("maximum account balance");
+
+        assertThat(currentBalance(accountId)).isEqualByComparingTo(maximum);
+        Response history = transactionClient.getTransactionHistory(accountId);
+        ResponseAssertions.assertStatus(history, 200);
+        assertThat(history.as(TransactionResponse[].class)).extracting(TransactionResponse::id)
+                .containsExactly(accepted.as(TransactionResponse.class).id());
     }
 
     private BigDecimal currentBalance(Long accountId) {

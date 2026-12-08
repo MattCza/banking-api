@@ -46,11 +46,11 @@ Supporting project files:
 
 - JWT-secured authentication flow
 - Role-based authorization (`ADMIN` vs `USER`) on account mutation endpoints
-- Account create, read, update, and delete endpoints
+- Account create, read, update, and delete endpoints. Deleting an account with transaction history returns HTTP 409 and preserves the ledger.
 - Multi-currency accounts (`PLN`/`EUR`/`USD`/`GBP`) modeled as a `Money` value object (amount + currency)
-- Deposit and withdrawal transactions, with currency-mismatch and insufficient-funds protection
+- Deposit and withdrawal transactions, with checks for matching currency, sufficient funds, and a maximum balance of `99999999999999999.99`
 - Transaction history per account, most-recent-first
-- Concurrency-safe balance updates
+- Profile edits and balance updates lock the same account row, so a concurrent profile edit preserves posted deposits and withdrawals.
 - Validation and error contract handling
 - Duplicate email protection, including under concurrent requests
 - API response contract validation via JSON Schema
@@ -60,8 +60,8 @@ Supporting project files:
 
 - Tests are tagged: **category** (`functional`, `validation`, `security`, `concurrency`) and **execution tier** (`smoke`)
 - Both Jenkins and GitHub Actions run a two-stage pipeline: a fast `smoke` gate, and if it passes then the full regression suite
-- Unit tests uses a JaCoCo line-coverage gate on `app-backend`
-- Every CI run publishes an [Allure report](https://mattcza.github.io/banking-api/) combining smoke and regression results
+- GitHub Actions checks JaCoCo line coverage on `app-backend`
+- GitHub Actions combines smoke and regression results in the [Allure report](https://mattcza.github.io/banking-api/). Jenkins publishes JUnit results for both stages.
 
 ## Project Structure
 
@@ -79,7 +79,7 @@ There are two kinds of tests, and they need different things:
 
 | Tests                                            | Command                    | Needs a running backend? | Needs Docker? |
 |--------------------------------------------------|----------------------------|--------------------------|---------------|
-| Unit tests (`app-backend`, Mockito, JaCoCo gate) | `mvn -pl app-backend test` | No                       | No            |
+| Unit tests and JaCoCo gate (`app-backend`)       | `mvn -pl app-backend test jacoco:check@check` | No                       | No            |
 | API tests (`testing-framework`, REST Assured)    | Three options below        | **Yes**                  | Optional      |
 
 The API tests call a backend over HTTP. **Maven does not start the backend for them.**  

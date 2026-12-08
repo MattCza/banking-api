@@ -13,6 +13,7 @@
 
     <properties>
         <allure.version>2.35.3</allure.version>
+        <api.reportsDirectory>${project.build.directory}/failsafe-reports</api.reportsDirectory>
     </properties>
 
     <dependencyManagement>
@@ -122,6 +123,9 @@
                 </executions>
 
                 <configuration>
+                    <reportsDirectory>${api.reportsDirectory}</reportsDirectory>
+                    <failIfNoTests>true</failIfNoTests>
+                    <summaryFile>${api.reportsDirectory}/failsafe-summary.xml</summaryFile>
                     <includes>
                         <include>**/*IT.java</include>
                     </includes>

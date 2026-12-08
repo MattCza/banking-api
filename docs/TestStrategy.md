@@ -53,7 +53,7 @@ The test suite verifies that:
 |-----------------------|---------------------------------------------------|
 | Unit Tests            | Implemented for selected domain and service logic |
 | API Integration Tests | Implemented                                       |
-| End-to-End Tests      | Planned                                           |
+| End-to-End Tests      | Login through account creation, deposit, withdrawal, and final balance check |
 | Performance Tests     | Planned                                           |
 
 The primary focus of the project is API integration testing.  
@@ -278,7 +278,7 @@ The project includes Jenkins-based CI for running the API test suite, split into
 1. **Smoke Tests** (`-Dgroups=smoke`) – a small, fast subset covering one happy path per resource. If this stage fails, the pipeline stops immediately.
 2. **Regression Tests** (`-DexcludedGroups=smoke`) – the remaining automated functional, validation, security, and concurrency tests.
 
-The repository also includes a GitHub Actions workflow for fast verification of the build and unit tests on GitHub.
+GitHub Actions checks backend unit tests and JaCoCo coverage, then runs the smoke and regression stages against separate PostgreSQL instances. The report job downloads the Allure results from both stages.
 
 The CI objective is to provide fast feedback after code changes, fail quickly on broken core functionality, and prevent obvious regressions before merge or publication.
 

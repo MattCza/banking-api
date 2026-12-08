@@ -8,5 +8,7 @@ import java.util.List;
 
 @Repository
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+    boolean existsByAccountId(Long accountId);
+
     List<Transaction> findByAccountIdOrderByCreatedAtDesc(Long accountId);
 }

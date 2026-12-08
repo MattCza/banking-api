@@ -7,6 +7,7 @@ import com.bank.exception.DuplicateEmailException;
 import com.bank.model.Account;
 import com.bank.model.Currency;
 import com.bank.repository.AccountRepository;
+import com.bank.repository.TransactionRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -29,6 +30,9 @@ class AccountServiceTest {
 
     @Mock
     private AccountRepository accountRepository;
+
+    @Mock
+    private TransactionRepository transactionRepository;
 
     @InjectMocks
     private AccountService accountService;
@@ -85,7 +89,7 @@ class AccountServiceTest {
                 "  Jane@Doe.xyz  "
         );
 
-        when(accountRepository.findById(10L)).thenReturn(Optional.of(existing));
+        when(accountRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(existing));
         when(accountRepository.existsByEmailAndIdNot("jane@doe.xyz", 10L)).thenReturn(false);
         when(accountRepository.saveAndFlush(existing)).thenReturn(existing);
 
@@ -108,7 +112,7 @@ class AccountServiceTest {
                 "taken@doe.xyz"
         );
 
-        when(accountRepository.findById(10L)).thenReturn(Optional.of(existing));
+        when(accountRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(existing));
         when(accountRepository.existsByEmailAndIdNot("taken@doe.xyz", 10L)).thenReturn(true);
 
         assertThatThrownBy(() -> accountService.updateAccount(10L, request))
@@ -157,7 +161,7 @@ class AccountServiceTest {
 
     @Test
     void shouldThrowAccountNotFoundException_WhenDeletingMissingAccount() {
-        when(accountRepository.existsById(77L)).thenReturn(false);
+        when(accountRepository.findByIdForUpdate(77L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> accountService.deleteAccountById(77L))
                 .isInstanceOf(AccountNotFoundException.class)

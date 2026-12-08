@@ -1,6 +1,7 @@
 package com.bank.controller;
 
 import com.bank.dto.error.ErrorResponse;
+import com.bank.exception.AccountConflictException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -39,8 +40,8 @@ public class GlobalExceptionHandler {
     }
 
 
-    @ExceptionHandler(com.bank.exception.DuplicateEmailException.class)
-    public ResponseEntity<ErrorResponse> handleDuplicateEmailException(com.bank.exception.DuplicateEmailException ex) {
+    @ExceptionHandler(AccountConflictException.class)
+    public ResponseEntity<ErrorResponse> handleAccountConflict(AccountConflictException ex) {
 
         ErrorResponse errorResponse = new ErrorResponse(
                 409,
@@ -60,28 +61,6 @@ public class GlobalExceptionHandler {
                 Map.of());
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
-    }
-
-    @ExceptionHandler(com.bank.exception.CurrencyMismatchException.class)
-    public ResponseEntity<ErrorResponse> handleCurrencyMismatchException(com.bank.exception.CurrencyMismatchException ex) {
-        ErrorResponse errorResponse = new ErrorResponse(
-                409,
-                "CONFLICT",
-                ex.getMessage(),
-                Map.of());
-
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
-    }
-
-    @ExceptionHandler(com.bank.exception.InsufficientFundsException.class)
-    public ResponseEntity<ErrorResponse> handleInsufficientFundsException(com.bank.exception.InsufficientFundsException ex) {
-        ErrorResponse errorResponse = new ErrorResponse(
-                409,
-                "CONFLICT",
-                ex.getMessage(),
-                Map.of());
-
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

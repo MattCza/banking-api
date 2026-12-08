@@ -1,6 +1,7 @@
 package com.bank.service;
 
 import com.bank.dto.transaction.TransactionRequest;
+import com.bank.exception.AccountConflictException;
 import com.bank.exception.AccountNotFoundException;
 import com.bank.exception.InsufficientFundsException;
 import com.bank.model.Account;
@@ -18,6 +19,8 @@ import java.util.List;
 @Service
 public class TransactionService {
 
+    private static final BigDecimal MAX_BALANCE = new BigDecimal("99999999999999999.99");
+
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
 
@@ -32,6 +35,9 @@ public class TransactionService {
 
         Money depositMoney = new Money(request.amount(), request.currency());
         Money newBalance = account.getMoney().add(depositMoney);
+        if (newBalance.amount().compareTo(MAX_BALANCE) > 0) {
+            throw new AccountConflictException("Deposit would exceed the maximum account balance of " + MAX_BALANCE + ".");
+        }
 
         account.setBalance(newBalance.amount());
         accountRepository.saveAndFlush(account);
